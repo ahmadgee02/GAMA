@@ -48,17 +48,15 @@ const ProtectedRouteLayout = (props: any) => {
     }, [isAdmin])
 
     return (
-        <div>
+        <div className="min-h-dvh bg-canvas">
             <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-            <div className="lg:pl-72">
+            <div className="lg:pl-64">
                 <Header setSidebarOpen={setSidebarOpen} />
 
-                <main className="relative w-full h-full">
-                    <div className="mx-auto max-w-4xl">{props.children}</div>
+                <main className="px-4 py-6 sm:px-6 lg:px-8">
+                    <div className="mx-auto max-w-5xl">{props.children}</div>
                 </main>
-
             </div>
-            
         </div>
     );
 }

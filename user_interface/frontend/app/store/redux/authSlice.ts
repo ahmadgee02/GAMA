@@ -30,11 +30,14 @@ export const authSlice = createSlice({
         },
         setLoading: (state) => {
             state.loading = true;
+        },
+        stopLoading: (state) => {
+            state.loading = false;
         }
     },
 })
 
-export const { setUser, setLoading } = authSlice.actions
+export const { setUser, setLoading, stopLoading } = authSlice.actions
 
 // Other code such as selectors can use the imported `RootState` type
 export const selectUser = (state: RootState) => state.auth.user
@@ -45,16 +48,22 @@ export default authSlice.reducer
 
 export const login = (data: loginData, router: AppRouterInstance) => async (dispatch: AppDispatch) => {
     dispatch(setLoading())
-    const token = await loginService(data);
 
-    console.log("token", token.access_token);
-    localStorage.setItem(local_storage_web_key, token.access_token);
-    const user = decodeToken(token.access_token) as User;
-    console.log("user", user);
+    try {
+        const token = await loginService(data);
 
-    dispatch(setUser(user));
+        // loginService returns null on failure (the error toast is shown by the HTTP interceptor)
+        if (!token?.access_token) return;
 
-    router.push("/");
+        localStorage.setItem(local_storage_web_key, token.access_token);
+        const user = decodeToken(token.access_token) as User;
+
+        dispatch(setUser(user));
+
+        router.push("/");
+    } finally {
+        dispatch(stopLoading());
+    }
 }
 
 export const logout = (router: AppRouterInstance) => async (dispatch: AppDispatch) => {

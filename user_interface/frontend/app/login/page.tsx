@@ -10,11 +10,11 @@ import {
 import { FC, useEffect } from 'react'
 import type { loginData } from "../types";
 import { useForm, SubmitHandler } from "react-hook-form"
-import Loading from "../components/common/Loading";
 import { useRouter } from 'next/navigation';
 import { local_storage_web_key } from "@/utils/Constants";
 import { isExpired, decodeToken } from "react-jwt";
 import { User } from "@/types";
+import Brand from "../components/common/Brand";
 
 const LoginPage: FC = () => {
   const router = useRouter();
@@ -24,7 +24,6 @@ const LoginPage: FC = () => {
   const { register, handleSubmit } = useForm<loginData>()
 
   const onSubmit: SubmitHandler<loginData> = (data) => {
-    console.log("data ===>", data);
     dispatch(login(data, router));
   }
 
@@ -46,73 +45,60 @@ const LoginPage: FC = () => {
 
   useEffect(() => {
     if (user) {
-      console.log("I am running")
       router.push("/")
     }
   }, [user])
 
-  if (loading) {
-    return <Loading loading={loading} />
-  }
-
   return (
-    <>
-      <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
-        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <img
-            alt="Your Company"
-            src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-            className="mx-auto h-10 w-auto"
-          />
-          <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
-            Sign in to your account
-          </h2>
+    <main className="grid min-h-dvh place-items-center bg-canvas px-4 py-12">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex justify-center">
+          <Brand size="lg" />
         </div>
 
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="panel p-6 sm:p-8">
+          <h1 className="font-semibold text-fg">Sign in to your account</h1>
+          <p className="mt-1 text-sm text-subtle">Use the email and password your admin gave you.</p>
+
+          <form onSubmit={handleSubmit(onSubmit)} aria-busy={loading} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm/6 font-medium text-white">
-                email
+              <label htmlFor="email" className="label">
+                Email
               </label>
-              <div className="mt-2">
-                <input
-                  type="string"
-                  {...register("email", { required: true, maxLength: 50 })}
-                  className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-black outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm/6 font-medium text-white">
-                  Password
-                </label>
-              </div>
-              <div className="mt-2">
-                <input
-                  id="password"
-                  type="password"
-                  {...register("password", { required: true })}
-                  autoComplete="current-password"
-                  className="block w-full text-black rounded-md bg-white px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
-                />
-              </div>
-            </div>
-
-            <div>
               <input
-                name="Sign in"
-                type="submit"
-                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-              >
-              </input>
+                id="email"
+                type="string"
+                autoComplete="email"
+                className="input"
+                {...register("email", { required: true, maxLength: 50 })}
+              />
             </div>
+
+            <div>
+              <label htmlFor="password" className="label">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                className="input"
+                {...register("password", { required: true })}
+              />
+            </div>
+
+            <button
+              name="Sign in"
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary w-full"
+            >
+              {loading ? "Signing in…" : "Sign in"}
+            </button>
           </form>
         </div>
       </div>
-    </>
+    </main>
   )
 }
 

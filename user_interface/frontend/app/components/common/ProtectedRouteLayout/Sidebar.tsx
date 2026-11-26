@@ -5,28 +5,30 @@ import {
     Dialog,
     DialogBackdrop,
     DialogPanel,
-    TransitionChild,
 } from '@headlessui/react';
 import {
-    Cog6ToothIcon,
-    FolderIcon,
-    HomeIcon,
+    ArrowDownTrayIcon,
+    DocumentTextIcon,
+    LightBulbIcon,
+    PuzzlePieceIcon,
+    Squares2X2Icon,
+    TrashIcon,
+    UsersIcon,
     XMarkIcon,
-    TrashIcon
 } from '@heroicons/react/24/outline';
-import { classNames } from "@/utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAllAgentsHistory, selectPrioritizedAgentHistory, deleteAgent, exportAgents } from '@/store/redux/pageSlice';
 import { usePathname } from 'next/navigation'
 import DeleteModal from "@/components/common/DeleteModal";
+import Brand from "@/components/common/Brand";
 import { isUserAdmin } from '@/store/redux/authSlice';
 
 const navigation = [
-    { name: 'Dashboard', href: '/', icon: HomeIcon, adminPage: false },
-    { name: 'Incontext Examples', href: '/incontext-examples', icon: FolderIcon, adminPage: false },
-    { name: 'Games', href: '/prompt/game', icon: FolderIcon, adminPage: false },
-    { name: 'Stratergies', href: '/prompt/stratergy', icon: FolderIcon, adminPage: false },
-    { name: 'Users', href: '/users', icon: FolderIcon, adminPage: true }
+    { name: 'Dashboard', href: '/', icon: Squares2X2Icon, adminPage: false },
+    { name: 'Incontext Examples', href: '/incontext-examples', icon: DocumentTextIcon, adminPage: false },
+    { name: 'Games', href: '/prompt/game', icon: PuzzlePieceIcon, adminPage: false },
+    { name: 'Stratergies', href: '/prompt/stratergy', icon: LightBulbIcon, adminPage: false },
+    { name: 'Users', href: '/users', icon: UsersIcon, adminPage: true }
 ];
 
 interface Props {
@@ -58,182 +60,108 @@ const Sidebar: FC<Props> = (props) => {
         setDeleteOpen(agentId)
     }
 
+    const content = (
+        <div className="flex h-full min-h-0 grow flex-col gap-y-5 px-3 pb-3">
+            <div className="flex h-14 shrink-0 items-center px-2">
+                <Brand />
+            </div>
+
+            <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-y-5">
+                <ul role="list" className="space-y-0.5">
+                    {navigation.filter(item => isAdmin || !item.adminPage).map((item) => (
+                        <li key={item.name}>
+                            <a
+                                href={item.href}
+                                aria-current={pathname === item.href ? 'page' : undefined}
+                                className="nav-item"
+                            >
+                                <item.icon aria-hidden="true" className="size-5 shrink-0" />
+                                {item.name}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="flex min-h-0 flex-1 flex-col">
+                    <h2 className="px-2 pb-1.5 text-xs font-medium text-subtle">History</h2>
+                    {agentHistory.length === 0 ?
+                        <p className="px-2 text-sm text-subtle">Saved agents appear here.</p>
+                        :
+                        <ul role="list" className="hide-scrollbar min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+                            {agentHistory.map(({ _id, agentData }) => (
+                                <li key={_id} className="group flex items-center gap-1">
+                                    <a
+                                        href={`/agents/${_id}`}
+                                        aria-current={pathname === `/agents/${_id}` ? 'page' : undefined}
+                                        className="nav-item min-w-0 flex-1"
+                                    >
+                                        <span className="truncate">{agentData.name}</span>
+                                        {agentData.status !== "correct" &&
+                                            <span className="chip chip--bad ml-auto shrink-0">{agentData.status}</span>
+                                        }
+                                    </a>
+                                    {isAdmin &&
+                                        <button
+                                            type="button"
+                                            onClick={() => onTrashIconClick(_id)}
+                                            aria-label={`Delete ${agentData.name}`}
+                                            className="link-action link-action--danger shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                                        >
+                                            <TrashIcon aria-hidden="true" className="size-4" />
+                                        </button>
+                                    }
+                                </li>
+                            ))}
+                        </ul>
+                    }
+                </div>
+
+                <a
+                    href="#"
+                    onClick={() => dispatch(exportAgents())}
+                    className="nav-item mt-auto border-t border-line pt-0"
+                >
+                    <ArrowDownTrayIcon aria-hidden="true" className="size-5 shrink-0" />
+                    Export
+                </a>
+            </nav>
+        </div>
+    );
+
     return (
         <>
-            <Dialog open={sidebarOpen} onClose={setSidebarOpen} className="relative z-50 lg:hidden">
-                <DialogBackdrop
-                    transition
-                    className="fixed inset-0 bg-gray-900/80 transition-opacity duration-300 ease-linear data-closed:opacity-0"
-                />
+            <Dialog open={sidebarOpen} onClose={setSidebarOpen} className="relative z-[400] lg:hidden">
+                <DialogBackdrop transition className="dialog-backdrop" />
 
                 <div className="fixed inset-0 flex">
                     <DialogPanel
                         transition
-                        className="relative mr-16 flex w-full max-w-xs flex-1 transform transition duration-300 ease-in-out data-closed:-translate-x-full"
+                        className="relative flex h-dvh w-72 max-w-[85vw] flex-col border-r border-line bg-panel transition-transform duration-200 ease-out data-closed:-translate-x-full"
                     >
-                        <TransitionChild>
-                            <div className=" absolute top-0 right-0 z-10 flex w-16 justify-center pt-5 duration-300 ease-in-out data-closed:opacity-0">
-                                <button type="button" onClick={() => setSidebarOpen(false)} className="-m-2.5 p-2.5">
-                                    <span className="sr-only">Close sidebar</span>
-                                    <XMarkIcon aria-hidden="true" className="cursor-pointer size-6 text-white" />
-                                </button>
-                            </div>
-                        </TransitionChild>
-
-                        <div className="flex grow flex-col gap-y-5 bg-gray-900 px-6 pb-4 ring-1 ring-white/10 relative h-[100vh]">
-                            <div className="flex h-16 shrink-0 items-center">
-                                <img
-                                    alt="Your Company"
-                                    src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-                                    className="h-8 w-auto"
-                                />
-                            </div>
-                            <nav className="flex flex-1 flex-col">
-                                <ul role="list" className="flex flex-1 flex-col gap-y-7">
-                                    <li>
-                                        <ul role="list" className="-mx-2 space-y-1">
-                                            {navigation.filter(item => isAdmin || !item.adminPage).map((item) => (
-                                                <li key={item.name}>
-                                                    <a
-                                                        href={item.href}
-                                                        className={classNames(
-                                                            pathname === item.href
-                                                                ? 'bg-gray-800 text-white'
-                                                                : 'text-gray-400 hover:bg-gray-800 hover:text-white',
-                                                            'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                                                        )}
-                                                    >
-                                                        <item.icon aria-hidden="true" className="size-6 shrink-0" />
-                                                        {item.name}
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </li>
-
-                                    <li>
-                                        <div className="text-xs/6 font-semibold text-gray-400">History</div>
-                                        <ul role="list" className="-mx-2 mt-2 space-y-1 h-[calc(100vh-440px)] overflow-y-auto hide-scrollbar">
-                                            {agentHistory.map(({ _id, agentData }) => (
-                                                <li key={_id} className='flex items-center justify-between hover:bg-gray-800 hover:text-white pr-2 rounded'>
-                                                    <a
-                                                        href={`/agents/${_id}`}
-                                                        className={classNames(
-                                                            pathname === `/agents/${_id}`
-                                                                ? 'bg-gray-800 text-white'
-                                                                : 'text-gray-400 ',
-                                                            'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                                                        )}
-                                                    >
-                                                        <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-[0.625rem] font-medium text-gray-400 group-hover:text-white">
-                                                            {agentData.name[0]}
-                                                        </span>
-                                                        <span className="truncate">{agentData.name}</span>
-                                                    </a>
-                                                    {isAdmin && <TrashIcon onClick={() => onTrashIconClick(_id)} aria-hidden="true" className="ml-auto cursor-pointer size-6 shrink-0 flex-end" />}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </li>
-
-
-                                </ul>
-
-                                <div className="mt-auto absolute bottom-3 left-3 w-full">
-                                    <a
-                                        href="#"
-                                        onClick={() => dispatch(exportAgents())}
-                                        className="group w-full -mx-2 flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-gray-400 bg-gray-900 hover:bg-gray-800 hover:text-white pr-2 rounded"
-                                    >
-                                        <Cog6ToothIcon aria-hidden="true" className="size-6 shrink-0" />
-                                        Export
-                                    </a>
-                                </div>
-                            </nav>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen(false)}
+                            className="btn btn-ghost btn-sm absolute top-3 right-3"
+                        >
+                            <span className="sr-only">Close sidebar</span>
+                            <XMarkIcon aria-hidden="true" className="size-5" />
+                        </button>
+                        {content}
                     </DialogPanel>
                 </div>
             </Dialog>
 
             {/* Static sidebar for desktop */}
-            <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col sidebar">
-                <div className="flex grow flex-col gap-y-5 h-[100vh] px-6 pb-4">
-                    <div className="flex h-16 shrink-0 items-center">
-                        <img
-                            alt="Your Company"
-                            src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-                            className="h-8 w-auto"
-                        />
-                    </div>
-                    <nav className="flex flex-1 flex-col">
-                        <ul role="list" className="flex flex-1 flex-col gap-y-7">
-                            <li>
-                                <ul role="list" className="-mx-2 space-y-1">
-                                    {navigation.filter(item => isAdmin || !item.adminPage).map((item) => (
-                                        <li key={item.name} className='flex justify-between items-center hover:bg-gray-800 hover:text-white pr-2 rounded'>
-                                            <a
-                                                href={item.href}
-                                                className={classNames(
-                                                    pathname === item.href
-                                                        ? 'bg-gray-800 text-white'
-                                                        : 'hover:bg-gray-800 hover:text-white',
-                                                    'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                                                )}
-                                            >
-                                                <item.icon aria-hidden="true" className="size-6 shrink-0" />
-                                                {item.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </li>
-                            <li>
-                                <div className="text-xs/6 font-semibold">History</div>
-                                <ul role="list" className="-mx-2 mt-2 space-y-1 h-[calc(100vh-440px)] overflow-y-auto hide-scrollbar">
-                                    {agentHistory.map(({ _id, agentData }) => (
-                                        <li key={_id} className='flex items-center justify-between hover:bg-gray-800 hover:text-white pr-2 rounded'>
-                                            <a
-                                                href={`/agents/${_id}`}
-                                                className={classNames(
-                                                    pathname === `/agents/${_id}`
-                                                        ? 'bg-gray-800 text-white'
-                                                        : 'hover:bg-gray-800 hover:text-white',
-                                                    'group  flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                                                )}
-                                            >
-                                                <span className={`flex size-6 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-${agentData.status === "correct" ? "gray" : "red"}-800 text-[0.625rem] font-medium text-gray-400 group-hover:text-white`}>
-                                                    {agentData.name[0]}
-                                                </span>
-                                                <span className="truncate">{agentData.name}</span>
-                                            </a>
-                                            {isAdmin && <TrashIcon onClick={() => onTrashIconClick(_id)} aria-hidden="true" className="ml-auto cursor-pointer size-6 shrink-0 flex-end" />}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </li>
-
-                            <div className="mt-auto">
-                                <a
-                                    href="#"
-                                    onClick={() => dispatch(exportAgents())}
-                                    className="group -mx-2 flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold hover:bg-gray-800 hover:text-white"
-                                >
-                                    <Cog6ToothIcon aria-hidden="true" className="size-6 shrink-0" />
-                                    Export
-                                </a>
-                            </div>
-
-                        </ul>
-                    </nav>
-                </div>
-
-                <DeleteModal
-                    title={`Delete Agent`}
-                    open={!!deleteOpen}
-                    setOpen={setDeleteOpen}
-                    onDelete={onDelete}
-                />
+            <div className="hidden border-r border-line bg-panel lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
+                {content}
             </div>
+
+            <DeleteModal
+                title={`Delete Agent`}
+                open={!!deleteOpen}
+                setOpen={setDeleteOpen}
+                onDelete={onDelete}
+            />
         </>
     )
 }

@@ -26,27 +26,27 @@ const StratergyMode: FC = () => {
     return (
             <div className='max-w-sm mx-auto '>
                 <Listbox value={selectedIncontextExample} onChange={onSelectIncontextExample} >
-                    <Label className="block text-large mt-4">Select Incontext Stratergy Example</Label>
+                    <Label className="label mt-4">Select Incontext Stratergy Example</Label>
                     <div className="relative mt-2">
-                        <ListboxButton className="grid w-full cursor-default grid-cols-1 rounded-md bg-gray-900 py-1.5 pr-2 pl-3 text-left sm:text-sm/6">
+                        <ListboxButton className="select-btn">
                             <span className="col-start-1 row-start-1 truncate pr-6">{selectedIncontextExample?.name}</span>
                             <ChevronUpDownIcon
                                 aria-hidden="true"
-                                className="col-start-1 row-start-1 size-5 self-center justify-self-end  sm:size-4"
+                                className="col-start-1 row-start-1 size-4 self-center justify-self-end text-subtle"
                             />
                         </ListboxButton>
 
                         <ListboxOptions
                             transition
-                            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-gray-900 py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-hidden data-leave:transition data-leave:duration-100 data-leave:ease-in data-closed:data-leave:opacity-0 sm:text-sm"
+                            className="select-options focus:outline-hidden"
                         >
                             {incontextStratergyExamples.map((example) => (
                                 <ListboxOption
                                     key={example._id}
                                     value={example}
-                                    className="group relative cursor-default py-2 pr-4 pl-8 select-none data-focus:bg-indigo-600 data-focus:text-white data-focus:outline-hidden"
+                                    className="select-option"
                                 >
-                                    <span className="block truncate font-normal group-data-selected:font-semibold">{example.name}</span>
+                                    <span className="block truncate">{example.name}</span>
                                 </ListboxOption>
                             ))}
                         </ListboxOptions>
@@ -54,27 +54,27 @@ const StratergyMode: FC = () => {
                 </Listbox>
 
                 <Listbox value={selectedPrompt} onChange={onSelectPrompt}>
-                    <Label className="block text-large mt-4">Select Game</Label>
+                    <Label className="label mt-4">Select Game</Label>
                     <div className="relative mt-2">
-                        <ListboxButton className="grid w-full cursor-default grid-cols-1 rounded-md bg-gray-900 py-1.5 pr-2 pl-3 text-left sm:text-sm/6">
+                        <ListboxButton className="select-btn">
                             <span className="col-start-1 row-start-1 truncate pr-6">{selectedPrompt?.name}</span>
                             <ChevronUpDownIcon
                                 aria-hidden="true"
-                                className="col-start-1 row-start-1 size-5 self-center justify-self-end  sm:size-4"
+                                className="col-start-1 row-start-1 size-4 self-center justify-self-end text-subtle"
                             />
                         </ListboxButton>
 
                         <ListboxOptions
                             transition
-                            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-gray-900 py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-hidden data-leave:transition data-leave:duration-100 data-leave:ease-in data-closed:data-leave:opacity-0 sm:text-sm"
+                            className="select-options focus:outline-hidden"
                         >
                             {games.map((game) => (
                                 <ListboxOption
                                     key={game._id}
                                     value={game}
-                                    className="group relative cursor-default py-2 pr-4 pl-8 select-none data-focus:bg-indigo-600 data-focus:text-white data-focus:outline-hidden"
+                                    className="select-option"
                                 >
-                                    <span className="block truncate font-normal group-data-selected:font-semibold">{game?.name}</span>
+                                    <span className="block truncate">{game?.name}</span>
                                 </ListboxOption>
                             ))}
                         </ListboxOptions>

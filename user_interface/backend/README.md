@@ -1,30 +1,24 @@
-## 🚀 Getting Started
-Make sure you have the following installed:
+# GAMA Backend
 
-- Python 3.8 or higher
-- `pip` (Python package installer)
-- Git (for cloning the repository)
+FastAPI backend for the GAMA web UI.
 
-### Installation
+**Setup and run instructions live in the root README:** [Part B: Web UI](../../README.md#part-b-web-ui-backend--frontend).
 
-1. **Clone the Repository**
-    ```bash
-    https://github.com/ahmadgee02/GAMA.git
-    cd GAMA/user_interface/backend
-    ```
-2. **Install the Runtime Dependencies**
-    ```bash
-   	pip install -r requirements.txt
-    ```
-    
-## ⚙️ Environment Variables (.env)
+Quick start, from `user_interface/backend` with the root `.venv` active:
+
+```bash
+uv run uvicorn src.main:app --reload --port 8000
+```
+
+## ⚙️ Environment Variables (`.env`)
+
+Copy `.env.sample` to `.env` and fill in:
 
 ```ini
-[Paths]
-DATABASE_URL="your mongodb url"
-SECRET_KEY="any secret key"
-ACCESS_TOKEN_EXPIRE_MINUTES= "# minutes until token expires"
-OPENAI_API_KEY="OPEN API KEY"
+DATABASE_URL="mongodb connection string"
+SECRET_KEY="any long random string"
+ACCESS_TOKEN_EXPIRE_MINUTES=300
+OPENAI_API_KEY="your OpenAI key"
 ```
 
 ## 🗂️ Project Structure
@@ -67,7 +61,5 @@ backend/
 │   ├── setup.py
 ├── .env
 ├── .env.sample
-├── .gitignore
-└── requirements.txt
-```/
-
+└── .gitignore
+```

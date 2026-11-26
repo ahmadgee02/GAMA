@@ -9,11 +9,16 @@ axios.defaults.timeout = 10000;
 axios.interceptors.response.use(
   (value) => Promise.resolve(value),
   (error) => {
-    console.info('API response error', error.response.data);
-    const errordetails = typeof (error.response.data.detail) === 'string' ?
-      error.response.data.detail : error.response.data.detail[0]
-    
-    const errormsg = typeof (errordetails) === 'string' ? errordetails : errordetails.msg || errordetails.message || errordetails.error;
+    const data = error?.response?.data;
+    console.info('API response error', data ?? error?.message);
+
+    const detail = data?.detail;
+    const errordetails = Array.isArray(detail) ? detail[0] : detail;
+
+    const errormsg = (typeof errordetails === 'string'
+      ? errordetails
+      : errordetails?.msg || errordetails?.message || errordetails?.error)
+      || (error?.response ? "Something went wrong. Please try again." : "Cannot reach the server. Please try again.");
 
     toast.error(errormsg)
     return Promise.reject(error);

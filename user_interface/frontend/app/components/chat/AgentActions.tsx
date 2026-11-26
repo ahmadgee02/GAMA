@@ -39,77 +39,61 @@ const AgentActions: FC<Props> = (props) => {
     }
 
     return (
-        <div className="sticky bottom-0 p-4 w-full">
-            <div className="flex chatbox">
-                {agentLoaded ?
-                    <>
-                        <button
-                            type="button"
-                            className="mt-4 mr-2 cursor-pointer block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            onClick={() => setIsEditMode(true)}
-                        >
-                            Open Editor
-                        </button>
+        <div className="panel sticky bottom-0 mt-3 flex flex-wrap items-center gap-2 p-3">
+            {agentLoaded ?
+                <>
+                    <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setIsEditMode(true)}
+                    >
+                        Open Editor
+                    </button>
 
-                        <Listbox value={selected} onChange={listSelectFun}>
-                            <div className="relative mt-4 mr-2">
-                                <ListboxButton className="inline-flex divide-x divide-indigo-700 rounded-md outline-hidden">
-                                    <div className="inline-flex items-center gap-x-1.5 rounded-l-md bg-indigo-600 px-3 py-2 text-white">
-                                        <p className="text-sm font-semibold">Select User Move</p>
-                                    </div>
-                                    <div className="inline-flex items-center rounded-l-none rounded-r-md bg-indigo-600 p-2 hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-400">
-                                        <ChevronDownIcon aria-hidden="true" className="size-5 text-white forced-colors:text-[Highlight]" />
-                                    </div>
-                                </ListboxButton>
+                    <Listbox value={selected} onChange={listSelectFun}>
+                        <div className="relative w-52">
+                            <ListboxButton className="select-btn">
+                                <span className="col-start-1 row-start-1 truncate">{selected || "Select User Move"}</span>
+                                <ChevronDownIcon aria-hidden="true" className="col-start-1 row-start-1 size-4 self-center justify-self-end text-subtle" />
+                            </ListboxButton>
 
-                                <ListboxOptions
-                                    transition
-                                    className="absolute bottom-10 z-10 mt-2 w-48 origin-top-right divide-y divide-gray-200 overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden data-leave:transition data-leave:duration-100 data-leave:ease-in data-closed:data-leave:opacity-0"
-                                >
-                                    {agent.gameMoves?.map((option: string) => (
-                                        <ListboxOption
-                                            key={option}
-                                            value={option}
-                                            className="group cursor-default p-4 text-sm text-gray-900 select-none data-focus:bg-indigo-600 data-focus:text-white"
-                                        >
-                                            <div className="flex flex-col">
-                                                <div className="flex justify-between">
-                                                    <p className="font-normal group-data-selected:font-semibold">{option}</p>
-                                                    <span className="text-indigo-600 group-not-data-selected:hidden group-data-focus:text-white">
-                                                        <CheckIcon aria-hidden="true" className="size-5" />
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </ListboxOption>
-                                    ))}
-                                </ListboxOptions>
-                            </div>
-                        </Listbox>
-                        <button
-                            type="button"
-                            className="mt-4 mr-2 cursor-pointer block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            onClick={() => setIsSaveAgentOpen(true)}
-                        >
-                            Save
-                        </button>
-                    </>
-                    :
-                    <>
-                        <button
-                            type="button"
-                            className="mt-4 mr-2 cursor-pointer block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            onClick={onClickLoadAgent}
-                        >
-                            Load Agent
-                        </button>
-                    </>
-                }
-            </div>
+                            <ListboxOptions
+                                transition
+                                className="select-options bottom-full mb-1 focus:outline-hidden"
+                            >
+                                {agent.gameMoves?.map((option: string) => (
+                                    <ListboxOption
+                                        key={option}
+                                        value={option}
+                                        className="select-option group flex items-center justify-between"
+                                    >
+                                        <span>{option}</span>
+                                        <CheckIcon aria-hidden="true" className="size-4 text-brand-strong group-not-data-selected:hidden" />
+                                    </ListboxOption>
+                                ))}
+                            </ListboxOptions>
+                        </div>
+                    </Listbox>
+
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setIsSaveAgentOpen(true)}
+                    >
+                        Save
+                    </button>
+                </>
+                :
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={onClickLoadAgent}
+                >
+                    Load Agent
+                </button>
+            }
         </div>
     )
 }
-
-
-
 
 export default AgentActions;

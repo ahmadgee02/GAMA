@@ -8,6 +8,9 @@ import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { selectLoading, selectPromptsBySlug, getAllPrompts, deletePrompt } from "@/store/redux/pageSlice"
 import Loading from "@/components/common/Loading";
 import DeleteModal from "@/components/common/DeleteModal";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import Switch from "@/components/common/Switch";
 import { truncate } from "@/utils"
 import { useParams } from 'next/navigation'
 import { isUserAdmin } from "@/store/redux/authSlice";
@@ -16,7 +19,7 @@ const Prompts: FC = () => {
     const dispatch = useAppDispatch();
     const { slug } = useParams();
     const isAdmin = useAppSelector(isUserAdmin)
-    
+
     const [addOpen, setAddOpen] = useState(false);
     const [editOpen, setEditOpen] = useState<string>(null!);
     const [deleteOpen, setDeleteOpen] = useState<string>(null!);
@@ -26,11 +29,20 @@ const Prompts: FC = () => {
     useEffect(() => {
         dispatch(getAllPrompts());
     }, [])
-    
+
     const onDelete = () => {
         dispatch(deletePrompt(deleteOpen))
         setDeleteOpen(null!)
     }
+
+    const isGame = slug === "game";
+    const noun = isGame ? "Game" : "Stratergy";
+
+    const addButton = isAdmin ? (
+        <button type="button" className="btn btn-primary" onClick={() => setAddOpen(true)}>
+            Add {noun}
+        </button>
+    ) : undefined;
 
     return (
         <ProtectedRouteLayout>
@@ -38,91 +50,58 @@ const Prompts: FC = () => {
                 <Loading loading={loading} />
                 :
                 <div>
-                    <div className="sm:flex sm:items-center">
-                        <div className="sm:flex-auto">
-                            <h1 className="text-base font-semibold">{slug === "game" ? "Games": "Stratergies" }</h1>
-                        </div>
-                        {
-                            isAdmin &&
-                            <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-                                <button
-                                    type="button"
-                                    className="cursor-pointer block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                                    onClick={() => setAddOpen(true)}
-                                >
-                                    Add {slug === "game" ? "Game" : "Stratergy"}
-                                </button>
-                            </div>
+                    <PageHeader
+                        title={isGame ? "Games" : "Stratergies"}
+                        description={isGame
+                            ? "Game rules agents are tested against."
+                            : "Strategies agents can follow when playing a game."}
+                        action={addButton}
+                    />
+
+                    <div className="panel mt-6 overflow-x-auto">
+                        {stratergies.length === 0 ?
+                            <EmptyState
+                                title={`No ${isGame ? "games" : "stratergies"} yet`}
+                                description={isAdmin ? `Add one to make it available on the dashboard.` : `An admin has not added any yet.`}
+                                action={addButton}
+                            />
+                            :
+                            <table className="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Enabled</th>
+                                        {isAdmin && <th scope="col" className="text-right">Actions</th>}
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {stratergies.map((stratergy, idx) => (
+                                        <tr key={idx}>
+                                            <td className="cell-strong">{stratergy.name}</td>
+
+                                            <td className="text-subtle">{truncate(stratergy.shortDescription, 100)}</td>
+
+                                            <td>
+                                                <Switch id="isEnabled" name="isEnabled" label={`${stratergy.name} enabled`} checked={stratergy.isEnabled} />
+                                            </td>
+                                            {isAdmin &&
+                                                <td className="cell-actions">
+                                                    <button type="button" onClick={() => setEditOpen(stratergy._id)} className="link-action">
+                                                        Edit
+                                                    </button>
+
+                                                    <button type="button" onClick={() => setDeleteOpen(stratergy._id)} className="link-action link-action--danger">
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            }
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         }
-                    </div>
-
-                    <div className="mt-8 flow-root">
-                        <div className="overflow-x-auto">
-                            <div className="inline-block min-w-full py-2 align-middle">
-                                <div className="overflow-hidden">
-                                    <table className="min-w-full divide-y-1 divide-gray-300">
-                                        <thead className="">
-                                            <tr>
-                                                <th scope="col" className="py-3.5 pr-3 text-left text-sm font-semibold">
-                                                    Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold">
-                                                    Description
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold">
-                                                    Enabled
-                                                </th>
-                                                {isAdmin &&
-                                                    <th scope="col" className="pr-4 pl-3 py-3 sm:pr-6 text-right text-sm font-semibold">
-                                                        Actions
-                                                    </th>
-                                                }
-                                            </tr>
-                                        </thead>
-
-                                        <tbody className="divide-y divide-gray-600">
-                                            {stratergies.map((stratergy, idx) => (
-                                                <tr key={idx}>
-                                                    <td className="py-4 pr-3 text-sm font-medium">
-                                                        {stratergy.name}
-                                                    </td>
-                    
-                                                    <td className="px-3 py-4 text-sm ">{truncate(stratergy.shortDescription,100)}</td>
-
-                                                    <td className="px-3 py-4 text-sm whitespace-nowrap">
-                                                        <div className="group relative inline-flex w-11 shrink-0 rounded-full bg-gray-200 p-0.5 inset-ring inset-ring-gray-900/5 outline-offset-2 outline-indigo-600 transition-colors duration-200 ease-in-out has-checked:bg-indigo-600 has-focus-visible:outline-2">
-                                                            <span className="size-5 rounded-full bg-white shadow-xs ring-1 ring-gray-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-5"></span>
-                                                            <input
-                                                                type="checkbox"
-                                                                className="absolute inset-0 appearance-none focus:outline-hidden"
-                                                                id="isEnabled"
-                                                                name="isEnabled"
-                                                                aria-labelledby="availability-label"
-                                                                aria-describedby="availability-description"
-                                                                checked={stratergy.isEnabled}
-                                                                disabled
-                                                            />
-                                                        </div>
-
-                                                    </td>
-                                                    {isAdmin &&
-                                                        <td className="relative py-4 pr-4 pl-3 text-right text-sm font-medium whitespace-nowrap sm:pr-6">
-                                                            <span onClick={() => setEditOpen(stratergy._id)} className="cursor-pointer text-indigo-600 hover:text-indigo-900 mr-2">
-                                                                Edit
-                                                            </span>
-
-                                                            <span onClick={() => setDeleteOpen(stratergy._id)} className="cursor-pointer text-red-600 hover:text-red-900">
-                                                                Delete
-                                                            </span>
-                                                        </td>
-                                                    }
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             }
@@ -132,7 +111,7 @@ const Prompts: FC = () => {
                 setOpen={setAddOpen}
                 type={slug?.toString() || ""}
             />
-            
+
             <EditPrompt
                 promptId={editOpen}
                 open={!!editOpen}

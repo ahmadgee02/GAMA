@@ -31,9 +31,9 @@ def login(
 ):
     user = user_collection.find_one({"email": form_data.email})
     if not user or not verify_password(form_data.password, user["password"]):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="Incorrect email or password. Please check your details and try again.")
     
-    logger.info("User loggedin...", user["email"])
+    logger.info(f"User logged in: {user['email']}")
 
     token = create_access_token(
         data={
@@ -52,6 +52,6 @@ def login(
     # response_model=UserModel
 )
 def profile(current_user: str = Depends(get_current_user)):
-    logger.info("Fetching user profile for...", current_user)
+    logger.info(f"Fetching user profile for... {current_user}")
 
     return current_user

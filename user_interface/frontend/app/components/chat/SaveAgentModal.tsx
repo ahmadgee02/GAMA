@@ -47,12 +47,12 @@ const SaveAgentModal: FC<Props> = (props) => {
 
     return (
         <Modal open={isOpen} onClose={onClose}>
-            Save Agent
+            <h3 className="font-semibold text-fg">Save Agent</h3>
             <FormikProvider value={formik}>
                 <form onSubmit={handleSubmit}>
-                    <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 ">
+                    <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-8 ">
                         <div className="sm:col-span-4">
-                            <label htmlFor="name" className="block text-sm/6 font-medium text-white">
+                            <label htmlFor="name" className="label">
                                 Name
                             </label>
                             <div className="mt-2">
@@ -61,7 +61,7 @@ const SaveAgentModal: FC<Props> = (props) => {
                                     name="name"
                                     type="text"
                                     autoComplete="off"
-                                    className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                                    className="input"
                                     onChange={handleChange}
                                     value={values.name}
                                 />
@@ -70,18 +70,18 @@ const SaveAgentModal: FC<Props> = (props) => {
                         </div>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-end gap-x-6">
+                    <div className="mt-6 flex items-center justify-end gap-2">
                         <button
                             onClick={onClose}
                             type="button"
-                            className="cursor-pointer text-sm/6 font-semibold text-white">
+                            className="btn btn-ghost">
                             Cancel
                         </button>
 
                         <button
                             type="submit"
                             disabled={!isValid}
-                            className="cursor-pointer rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                            className="btn btn-primary"
                         >
                             Save
                         </button>

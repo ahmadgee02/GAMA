@@ -85,7 +85,10 @@ export const getAgentsHistory = (agentId: string) => async (dispatch: AppDispatc
     const agent = await getAgentService(agentId);
 
     dispatch(setLoading(false))
+
+    // getAgentService returns null when the request fails
+    if (!agent) return;
+
     dispatch(setAgent(agent.agentData));
-    
-    dispatch(setMessageHistory2(agent.history) )
+    dispatch(setMessageHistory2(agent.history))
 }

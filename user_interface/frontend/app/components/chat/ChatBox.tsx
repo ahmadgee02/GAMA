@@ -50,56 +50,39 @@ const ChatBox: FC<Props> = (props) => {
 
     return (
         <FormikProvider value={formik}>
-            <form onSubmit={handleSubmit} className="relative">
-                <div className="chatbox rounded-4xl p-4">
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows={4}
-                        placeholder="Write a description..."
-                        className="block w-full resize-none px-3 py-1.5 text-base placeholder:text-gray-400 focus:outline-none sm:text-sm/6"
-                        onChange={handleChange}
-                        value={description}
-                    />
+            <form onSubmit={handleSubmit} className="panel p-3">
+                <label htmlFor="description" className="sr-only">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows={4}
+                    placeholder="Write a description..."
+                    className="input input--bare"
+                    onChange={handleChange}
+                    value={description}
+                />
 
-                    {/* Spacer element to match the height of the toolbar */}
-                    <div aria-hidden="true">
-                        <div className="h-px" />
-                        <div className="py-2">
-                            <div className="py-px">
-                                <div className="h-9" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="absolute inset-x-px bottom-0 px-4 pb-4">
-                    <div className="flex flex-nowrap space-x-2 px-2 py-2 sm:px-3">
-                    </div>
-                    <div className="flex items-center text-indigo-600 justify-between space-x-3 px-2 py-2 sm:px-3">
-                        <div className="flex">
-                            {example && <div className='px-2 font-extrabold'>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        {example &&
+                            <span className="chip" title={example.name}>
                                 Example: {example.name}
-                            </div>
-                            }
+                            </span>
+                        }
 
-                            {prompt &&
-                                <div className='px-2 border-l-1 border-white font-extrabold'>
-                                    {mode === Mode.Game ? Mode.Stratergy : Mode.Game}: {prompt?.name}
-                                </div>
-                            }
-
-                        </div>
-                        <div className="shrink-0">
-                            <button
-                                type="submit"
-                                className="cursor-pointer inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
-                                disabled={!description}
-                            >
-                                Autoformalize
-                            </button>
-                        </div>
+                        {prompt &&
+                            <span className="chip" title={prompt?.name}>
+                                {mode === Mode.Game ? Mode.Stratergy : Mode.Game}: {prompt?.name}
+                            </span>
+                        }
                     </div>
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={!description}
+                    >
+                        Autoformalize
+                    </button>
                 </div>
             </form>
         </FormikProvider>

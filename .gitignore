@@ -2,3 +2,5 @@
 /magif.egg-info
 
 __pycache__/
+.venv/
+**/magif-env/

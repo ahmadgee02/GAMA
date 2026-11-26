@@ -1,7 +1,8 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import useWebSocket, { ReadyState } from 'react-use-websocket';
-import { useAppDispatch } from "@/store/hooks";
-import { setLoading, setMessageHistory, setAgent } from '../store/redux/chatSlice';
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setLoading, setMessageHistory, setAgent, selectLoading } from '../store/redux/chatSlice';
 import { addNewAgent } from '../store/redux/pageSlice';
 import { IncontextExample, Prompt, Role, Message, Mode, ExtraDataType } from '../types';
 
@@ -11,7 +12,23 @@ const WebSocketHook = () => {
 
     //Public API that will echo messages sent to it back to the client
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL + "/agents/ws";
-    const { sendMessage, lastMessage, readyState } = useWebSocket(socketUrl);
+
+    // Used to clear the spinner if the connection drops while a request is in flight
+    const loading = useAppSelector(selectLoading);
+    const loadingRef = useRef(loading);
+    loadingRef.current = loading;
+
+    const handleConnectionProblem = useCallback(() => {
+        if (loadingRef.current) {
+            dispatch(setLoading(false));
+            toast.error("Connection to the server was lost. Please try again.");
+        }
+    }, []);
+
+    const { sendMessage, lastMessage, readyState } = useWebSocket(socketUrl, {
+        onClose: handleConnectionProblem,
+        onError: handleConnectionProblem,
+    });
 
     useEffect(() => {
         if (lastMessage !== null) {
@@ -84,6 +101,8 @@ const WebSocketHook = () => {
                         })
                     )
                 })
+            } else if (type === 'error') {
+                toast.error(typeof data === 'string' ? data : "Something went wrong.");
             } else {
                 console.info("Server Response:", data);
             }

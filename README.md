@@ -14,7 +14,8 @@ A Python and Prolog-based simulator that enables users to create, simulate, and 
 - 🤖 [Agent Model](#-agent-model)
 - 🚀 [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
+  - [Part A: Core library](#part-a-core-library)
+  - [Part B: Web UI](#part-b-web-ui-backend--frontend)
 - ⚙️ [Experiment Configuration](#%EF%B8%8F-experiment-configuration)
 - 🗂️ [Project Structure](#%EF%B8%8F-project-structure)
 - 📚 [Examples](#-examples)
@@ -36,50 +37,151 @@ A Python and Prolog-based simulator that enables users to create, simulate, and 
 
 ## 🚀 Getting Started
 
+This is the single install guide for the whole repository. It has two parts:
+
+- **[Part A: Core library](#part-a-core-library)** for running the simulator, the tutorial and the experiments.
+- **[Part B: Web UI](#part-b-web-ui-backend--frontend)** for the FastAPI backend and Next.js frontend. Do Part A first.
+
+Both parts share **one virtual environment**, `.venv`, in the repository root.
+
+Commands are shown for **PowerShell (Windows)** and **bash (macOS/Linux)**.
+
 ### Prerequisites
 
-Make sure you have the following installed:
+| Tool | Needed for | Notes |
+|------|-----------|-------|
+| Git | Part A, B | |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Part A, B | Manages Python 3.9+ and the virtual environment |
+| [SWI-Prolog](https://www.swi-prolog.org/Download.html) | Part A, B | `swipl` must be on your `PATH` |
+| OpenAI API key | Part A, B | Used by default. For another LLM, implement the interface in [`magif/utils/base_lm.py`](magif/utils/base_lm.py) |
+| Node.js 20+ and npm | Part B only | Frontend |
+| MongoDB | Part B only | Backend. Provide its connection string as `DATABASE_URL` |
 
-- Python 3.8 or higher
-- `pip` (Python package installer)
-- SWI-Prolog (for solving game strategies)
-- Git (for cloning the repository)
+### Part A: Core library
 
-To use GPT-4 used by default in the framework, the OpenAI API key has to be stored in an environment variable. To use an alternative LLM, an interface provided by [LLM class](magif/base_llm.py) has to be implemented. 
-
-### Installation
-
-1. **Clone the Repository**
+1. **Clone the repository**
     ```bash
     git clone https://github.com/dicelab-rhul/GAMA.git
     cd GAMA
     ```
 
-2. **Create a Virtual Environment**
+2. **Create the virtual environment**
     ```bash
-    python3 -m venv magif-env
-	source magif-env/bin/activate  # On Windows, use `magif-env\Scripts\activate`
+    uv venv
     ```
 
-3. **Install**
-	Install in editable mode:
-    ```bash
-   	pip install -e .
+3. **Activate it**
+    ```powershell
+    # PowerShell
+    .venv\Scripts\Activate.ps1
     ```
-    
-    Alternatively, if you just want to install the runtime dependencies listed in requirements.txt:
     ```bash
-   	pip install -r requirements.txt
+    # macOS / Linux
+    source .venv/bin/activate
     ```
-    
-4. **Install SWI-Prolog**:
 
-   - [Download SWI-Prolog](https://www.swi-prolog.org/Download.html) and follow the installation [instructions](https://wwu-pi.github.io/tutorials/lectures/lsp/010_install_swi_prolog.html) for your operating system.    
+4. **Install the library in editable mode**
+    ```bash
+    uv pip install -e .
+    ```
+    Without uv: `python -m venv .venv`, activate it, then `pip install -e .`.
 
-### Tutorial
+5. **Set your OpenAI API key**
+    ```powershell
+    # PowerShell
+    $env:OPENAI_API_KEY = "sk-..."
+    ```
+    ```bash
+    # macOS / Linux
+    export OPENAI_API_KEY="sk-..."
+    ```
 
-The tutorial is available [here](https://github.com/dicelab-rhul/GAMA/blob/main/tutorial/Tutorial.ipynb) and can be executed both locally and in Colab: 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dicelab-rhul/GAMA/blob/main/tutorial/Tutorial.ipynb)
+6. **Verify**
+    ```bash
+    swipl --version
+    python -c "import magif; print('magif OK')"
+    ```
+
+`python installer.py` automates steps 2 to 4 and checks for SWI-Prolog, but it creates a `magif-env` folder instead of `.venv`. Use the steps above if you plan to do Part B.
+
+Next: the [tutorial](tutorial/Tutorial.ipynb), which runs locally or in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dicelab-rhul/GAMA/blob/main/tutorial/Tutorial.ipynb)
+
+### Part B: Web UI (backend + frontend)
+
+Complete Part A first and keep `.venv` activated.
+
+#### Backend (FastAPI, port 8000)
+
+1. **Install the backend dependencies** (from the repository root)
+    ```bash
+    uv pip install -e ".[backend]"
+    ```
+
+2. **Create the environment file**
+    ```powershell
+    # PowerShell
+    Copy-Item user_interface\backend\.env.sample user_interface\backend\.env
+    ```
+    ```bash
+    # macOS / Linux
+    cp user_interface/backend/.env.sample user_interface/backend/.env
+    ```
+    Then edit `user_interface/backend/.env`:
+
+    | Variable | Meaning |
+    |----------|---------|
+    | `DATABASE_URL` | MongoDB connection string |
+    | `SECRET_KEY` | Any long random string, used to sign login tokens |
+    | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime in minutes (default `300`) |
+    | `OPENAI_API_KEY` | Your OpenAI key |
+
+3. **Start the server**
+    ```bash
+    cd user_interface/backend
+    uv run uvicorn src.main:app --reload --port 8000
+    ```
+    The API docs are at <http://127.0.0.1:8000/docs>.
+
+4. **Create the first user**: open `/docs`, run `POST /users/` with `name`, `email`, `password` and `isAdmin: true`. You will use these credentials to log in to the UI.
+
+#### Frontend (Next.js, port 3000)
+
+1. **Create the environment file** (from the repository root)
+    ```powershell
+    # PowerShell
+    Copy-Item user_interface\frontend\.env.sample user_interface\frontend\.env
+    ```
+    ```bash
+    # macOS / Linux
+    cp user_interface/frontend/.env.sample user_interface/frontend/.env
+    ```
+    The defaults (`NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`, `NEXT_PUBLIC_SOCKET_URL=ws://127.0.0.1:8000`) match the backend above.
+
+2. **Install and start**
+    ```bash
+    cd user_interface/frontend
+    npm install
+    npm run dev
+    ```
+
+3. **Open** <http://localhost:3000> and log in with the user you created.
+
+#### Running it again later
+
+Run these in two terminals:
+
+```bash
+# Terminal 1: backend
+cd user_interface/backend
+uv run uvicorn src.main:app --reload --port 8000
+```
+```bash
+# Terminal 2: frontend
+cd user_interface/frontend
+npm run dev
+```
+
+Component-specific notes: [backend](user_interface/backend/README.md), [frontend](user_interface/frontend/README.md).
 
 ## ⚙️ Experiment Configuration
 
@@ -141,6 +243,9 @@ GAMA/
 │   │   ├── setup_logger.py
 │   │   ├── utils.py
 │   │   └── validator.py
+├── user_interface/
+│   ├── backend/
+│   └── frontend/
 ├── LICENSE
 ├── pyproject.toml
 ├── README.md

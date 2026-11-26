@@ -30,17 +30,17 @@ const GameRuleEditModal: FC<Props> = (props) => {
 
     return (
         <Modal open={isOpen} onClose={() => onCancel()}>
-            Proglog Code Editor
+            <h3 className="mb-3 font-semibold text-fg">Prolog code editor</h3>
             <div style={{
                 height: `600px`
             }}>
                 {isOpen && <CodeEditor value={value} onChange={setCode} />}
             </div>
-            <div className="mt-6 flex items-center justify-end gap-x-6">
+            <div className="mt-6 flex items-center justify-end gap-2">
                 <button
                     onClick={onCancel}
                     type="button"
-                    className="cursor-pointer text-sm/6 font-semibold text-white">
+                    className="btn btn-ghost">
                     Cancel
                 </button>
 
@@ -48,7 +48,7 @@ const GameRuleEditModal: FC<Props> = (props) => {
                     onClick={handleSave}
                     type="submit"
                     disabled={!code}
-                    className="cursor-pointer rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                    className="btn btn-primary"
                 >
                     Save
                 </button>

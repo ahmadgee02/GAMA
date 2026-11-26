@@ -54,22 +54,33 @@ const ChatScreen: FC = () => {
     }
 
     return (
-        <div className="flex flex-col h-screen">
-            <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 hide-scrollbar">
+        <div className="flex h-[calc(100dvh-3.5rem-3rem)] flex-col">
+            <div className="hide-scrollbar flex-1 space-y-5 overflow-y-auto py-2">
+                {messages.length === 0 && !loading && !agent &&
+                    <div className="mx-auto max-w-md pt-16 text-center">
+                        <h2 className="font-semibold text-fg">Describe a game or strategy</h2>
+                        <p className="mt-1 text-sm text-subtle">
+                            The agent turns your description into Prolog and checks it against the example you picked.
+                        </p>
+                    </div>
+                }
                 {messages.map((msg, index) => (
                     <AgentMessage message={msg} key={index} />
                 ))}
                 {loading && (
-                    <div className="flex items-center justify-center mt-12">
-                        <p className="text-xl font-medium animate-bounce transform transition-transform duration-500 ease-in-out">
-                            Agent is autoformazlizing the description.
-                        </p>
+                    <div role="status" aria-live="polite" className="turn">
+                        <div className="turn-head">Agent</div>
+                        <div className="turn-body space-y-2">
+                            <p className="text-subtle">Autoformalizing the description…</p>
+                            <div className="skeleton h-3 w-3/4" />
+                            <div className="skeleton h-3 w-1/2" />
+                        </div>
                     </div>
                 )}
                 <div ref={messagesEndRef} />
             </div>
             {(!description && !agent) &&
-                <div className="sticky bottom-0 p-4">
+                <div className="sticky bottom-0 pt-3">
                     <ChatBox
                         sendDescription={sendDescription}
                         prompt={prompt}

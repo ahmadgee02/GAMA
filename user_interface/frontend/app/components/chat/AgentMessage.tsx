@@ -12,57 +12,48 @@ const AgentMessage: FC<Props> = (props) => {
     const [collapsed, setCollaped] = useState<boolean>(false)
 
     return (
-        <>
-            <div
-                // key={index}
-                className={`max-w-2xl ${message.role === "user"
-                    ? "self-end ml-auto"
-                    : "self-start"
-                    }`}
-            >
-                <div className='ml-2'>{message.heading}</div>
-                <div className="chat rounded-xl whitespace-pre-wrap">
-                    {message.type === ExtraDataType.Code ? (
-                        <div className="chat-code rounded-xl whitespace-pre-wrap">
-                            <CodeEditor readOnly value={message.text as string} />
-                        </div>
-                    ) : (
-                        <div className=' px-4 py-3'>
-                            {message.text}
-                        </div>
-                    )}
-                    {!!message.data?.length &&
-                        <div
-                            onClick={() => setCollaped(!collapsed)}
-                            className='mt-4 px-4 pb-3 cursor-pointer text-indigo-500'
-                        >
-                            {collapsed ? "Hide" : "Show more"}
-                        </div>
-                    }
+        <div className={`turn ${message.role === "user" ? "turn--user" : ""}`}>
+            <div className="turn-head">{message.heading}</div>
+
+            {message.type === ExtraDataType.Code ? (
+                <div className="turn-code">
+                    <CodeEditor readOnly value={message.text as string} />
                 </div>
+            ) : (
+                <div className="turn-body">
+                    {message.text}
+                </div>
+            )}
 
-                <Collapse checkTimeout={1000} isOpened={collapsed}>
+            {!!message.data?.length &&
+                <button
+                    type="button"
+                    onClick={() => setCollaped(!collapsed)}
+                    aria-expanded={collapsed}
+                    className="link-action justify-self-start"
+                >
+                    {collapsed ? "Hide" : "Show more"}
+                </button>
+            }
 
-                    {message.data?.map(msg => (
-                        <div key={msg.heading} className='mt-4'>
-                            <div className='ml-2'>{msg.heading}</div>
+            <Collapse checkTimeout={1000} isOpened={collapsed}>
+                {message.data?.map(msg => (
+                    <div key={msg.heading} className="mt-4 grid gap-1.5">
+                        <div className="turn-head">{msg.heading}</div>
 
-                            {msg.type === ExtraDataType.Code ? (
-                                <div className="chat-code rounded-xl whitespace-pre-wrap">
-                                    <CodeEditor readOnly value={msg.text as string} />
-                                </div>
-                            ) : (
-                                <div className='chat bg-gray-900 px-4 py-3 rounded-xl whitespace-pre-wrap'>
-                                    {msg.text}
-                                </div>
-                            )}
-
-                        </div>
-                    ))}
-
-                </Collapse>
-            </div>
-        </>
+                        {msg.type === ExtraDataType.Code ? (
+                            <div className="turn-code">
+                                <CodeEditor readOnly value={msg.text as string} />
+                            </div>
+                        ) : (
+                            <div className="turn-body">
+                                {msg.text}
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </Collapse>
+        </div>
     );
 }
 

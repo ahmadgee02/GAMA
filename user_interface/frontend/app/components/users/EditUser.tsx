@@ -70,27 +70,27 @@ const EditUser: FC<Props> = (props) => {
 
     return (
         <div>
-            <Dialog open={open} onClose={() => setOpen(null!)} className="relative z-10">
+            <Dialog open={open} onClose={() => setOpen(null!)} className="relative z-[400]">
                 <DialogBackdrop
                     transition
-                    className="fixed inset-0 bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
+                    className="dialog-backdrop"
                 />
 
-                <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-                    <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div className="fixed inset-0 w-screen overflow-y-auto">
+                    <div className="flex min-h-full items-end justify-center p-4 sm:items-center">
                         <DialogPanel
                             transition
-                            className="bg-gray-900 relative transform overflow-hidden rounded-lg px-4 pt-5 pb-4 text-left shadow-xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg sm:p-6 data-closed:sm:translate-y-0 data-closed:sm:scale-95"
+                            className="dialog-panel sm:max-w-lg"
                         >
                             <FormikProvider value={formik}>
                                 <form onSubmit={handleSubmit}>
                                     <div className="space-y-12">
-                                        <div className="border-b border-white/10 pb-8">
-                                            <h2 className="text-base/7 font-semibold text-white">Edit User</h2>
+                                        <div className="border-b border-line pb-6">
+                                            <h2 className="font-semibold text-fg">Edit User</h2>
 
                                             <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 ">
                                                 <div className="sm:col-span-4">
-                                                    <label htmlFor="name" className="block text-sm/6 font-medium text-white">
+                                                    <label htmlFor="name" className="label">
                                                         Name
                                                     </label>
                                                     <div className="mt-2">
@@ -99,7 +99,7 @@ const EditUser: FC<Props> = (props) => {
                                                             name="name"
                                                             type="text"
                                                             autoComplete="off"
-                                                            className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                                                            className="input"
                                                             onChange={handleChange}
                                                             value={values.name}
                                                         />
@@ -108,7 +108,7 @@ const EditUser: FC<Props> = (props) => {
                                                 </div>
 
                                                 <div className="sm:col-span-4">
-                                                    <label htmlFor="email" className="block text-sm/6 font-medium text-white">
+                                                    <label htmlFor="email" className="label">
                                                         Email address
                                                     </label>
                                                     <div className="mt-2">
@@ -117,7 +117,7 @@ const EditUser: FC<Props> = (props) => {
                                                             name="email"
                                                             type="email"
                                                             autoComplete="email"
-                                                            className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                                                            className="input"
                                                             onChange={handleChange}
                                                             value={values.email}
                                                         />
@@ -126,7 +126,7 @@ const EditUser: FC<Props> = (props) => {
                                                 </div>
 
                                                 <div className="sm:col-span-4">
-                                                    <label htmlFor="email" className="block text-sm/6 font-medium text-white">
+                                                    <label htmlFor="email" className="label">
                                                         Password
                                                     </label>
                                                     <div className="mt-2">
@@ -135,7 +135,7 @@ const EditUser: FC<Props> = (props) => {
                                                             name="password"
                                                             type="password"
                                                             autoComplete="password"
-                                                            className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                                                            className="input"
                                                             onChange={handleChange}
                                                             value={values.password}
                                                         />
@@ -144,7 +144,7 @@ const EditUser: FC<Props> = (props) => {
                                                 </div>
 
                                                 <div className="sm:col-span-4">
-                                                    <label htmlFor="email" className="block text-sm/6 font-medium text-white">
+                                                    <label htmlFor="email" className="label">
                                                         Confirm Password
                                                     </label>
                                                     <div className="mt-2">
@@ -153,7 +153,7 @@ const EditUser: FC<Props> = (props) => {
                                                             name="confirmPassword"
                                                             type="password"
                                                             autoComplete="off"
-                                                            className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                                                            className="input"
                                                             onChange={handleChange}
                                                             value={values.confirmPassword}
                                                         />
@@ -163,14 +163,14 @@ const EditUser: FC<Props> = (props) => {
                                                 <div className="sm:col-span-4">
                                                     <div className="flex items-center justify-between">
                                                         <span className="flex grow flex-col">
-                                                            <label className="text-sm/6 font-medium" id="availability-label">Admin User</label>
-                                                            <span className="text-sm text-gray-600" id="availability-description">Nulla amet tempus sit accumsan. Aliquet turpis sed sit lacinia.</span>
+                                                            <label className="text-sm font-medium text-fg" id="availability-label">Admin User</label>
+                                                            <span className="text-sm text-subtle" id="availability-description">Nulla amet tempus sit accumsan. Aliquet turpis sed sit lacinia.</span>
                                                         </span>
-                                                        <div className="group relative inline-flex w-11 shrink-0 rounded-full bg-gray-200 p-0.5 inset-ring inset-ring-gray-900/5 outline-offset-2 outline-indigo-600 transition-colors duration-200 ease-in-out has-checked:bg-indigo-600 has-focus-visible:outline-2">
-                                                            <span className="size-5 rounded-full bg-white shadow-xs ring-1 ring-gray-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-5"></span>
+                                                        <div className="switch">
+                                                            <span className="switch-knob"></span>
                                                             <Field
                                                                 type="checkbox"
-                                                                className="absolute inset-0 appearance-none focus:outline-hidden"
+                                                                className="switch-input"
                                                                 id="isAdmin" name="isAdmin"
                                                                 aria-labelledby="availability-label"
                                                                 aria-describedby="availability-description"
@@ -184,17 +184,17 @@ const EditUser: FC<Props> = (props) => {
                                         </div>
                                     </div>
 
-                                    <div className="mt-6 flex items-center justify-end gap-x-6">
+                                    <div className="mt-6 flex items-center justify-end gap-2">
                                         <button
                                             onClick={() => setOpen(null!)}
                                             type="button"
-                                            className="cursor-pointer text-sm/6 font-semibold text-white">
+                                            className="btn btn-ghost">
                                             Cancel
                                         </button>
 
                                         <button
                                             type="submit"
-                                            className="cursor-pointer rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                                            className="btn btn-primary"
                                         >
                                             Save
                                         </button>

@@ -1,5 +1,5 @@
 // CodeEditor.tsx
-import React, { useEffect, useRef, FC } from 'react';
+import React, { useEffect, useRef, useState, FC } from 'react';
 import Editor, { useMonaco, OnMount } from '@monaco-editor/react';
 // import * as monaco from 'monaco-editor';
 
@@ -13,6 +13,15 @@ const CodeEditor: FC<Props> = (props) => {
     const { value, onChange, readOnly = false } = props;
     const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
     const monacoInstance = useMonaco();
+    const [dark, setDark] = useState(false);
+
+    useEffect(() => {
+        const query = window.matchMedia('(prefers-color-scheme: dark)');
+        setDark(query.matches);
+        const onChange = (e: MediaQueryListEvent) => setDark(e.matches);
+        query.addEventListener('change', onChange);
+        return () => query.removeEventListener('change', onChange);
+    }, []);
 
     useEffect(() => {
         if (!monacoInstance) return;
@@ -133,8 +142,8 @@ const CodeEditor: FC<Props> = (props) => {
             defaultValue={value}
             onMount={handleEditorDidMount}
             onChange={onChange}
-            theme='vs-dark'
-            options={{ readOnly }}
+            theme={dark ? 'vs-dark' : 'light'}
+            options={{ readOnly, minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 } }}
         />
     );
 };
